@@ -1,16 +1,14 @@
 import { useState } from "react";
 import PuzzleGrid from "./PuzzleGrid";
 
-export default function PuzzleSetup() {
-  const [finalState, setFinalState] = useState([1, 2, 3, 4, 5, 6, 7, 8, 0]); // objetivo
-  const [confirmed, setConfirmed] = useState(false);
-   const [initialState, setInitialState] = useState(finalState); 
+export default function PuzzleSetup({confirmed,setConfirmed,finalState,setFinalState,initialState,setInitialState}) {
 
   const handleConfirm = () => {
     if(!confirmed){
         setInitialState(finalState)
     }
-    setConfirmed(!confirmed);
+    setConfirmed(!confirmed)
+
     
   };
 
@@ -34,12 +32,13 @@ export default function PuzzleSetup() {
         }
       </div>
 
-      {/* Grid Inicial (só aparece depois da confirmação) */}
+
       {confirmed && (
         <div>
           <h2 className="text-xl font-bold mb-2">Defina o estado inicial</h2>
           <PuzzleGrid
-            initialNumbers={initialState} // inicial padrão
+            initialNumbers={initialState}
+            onChange={setInitialState} // inicial padrão
           />
         </div>
       )}

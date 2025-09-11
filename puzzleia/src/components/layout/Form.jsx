@@ -1,117 +1,111 @@
-import { useState } from "react";
+export default function Form({ confirmed, enviarDados, form, setForm, limpaTudo }) {
+  const handleChange = (id, valor) => {
+    let finalValor = valor;
+    if (valor === "true") finalValor = true;
+    if (valor === "false") finalValor = false;
 
-export default function Form() {
-  const [estadoFinal, setEstadoFinal] = useState("");
-  const [embaralhar, setEmbaralhar] = useState(false);
-  const [heuristica, setHeuristica] = useState("foraDoLugar");
-  const [busca, setBusca] = useState("aStar");
-  const [nivel, setNivel] = useState("1");
+    setForm((prev) => ({ ...prev, [id]: finalValor }));
+  };
 
-  const handleSubmit = (e) => {
-    e.preventDefault();
-    const formData = {
-      estadoFinal,
-      embaralhar,
-      heuristica,
-      busca,
-      nivel,
-    };
-    console.log("Configurações escolhidas:", formData);
-    // Aqui você pode chamar sua função que executa a busca A* usando esses dados
+  const handleEmbaralhar = () => {
+    console.log("Embaralhando peças...");
+    // pode embaralhar aqui
+  };
+
+  const handleSolucao = () => {
+    enviarDados();
   };
 
   return (
-    <div className=" p-2 bg-white rounded-2xl shadow-md">
-      <h2 className="text-2xl font-bold text-center mb-4">Configurações do Puzzle</h2>
+    <div className="p-6 bg-white rounded-2xl shadow-md text-center">
+      <h2 className="text-2xl font-bold mb-6">Configurações do Puzzle</h2>
 
-      <form className="flex flex-col gap-4" onSubmit={handleSubmit}>
-        
-        {/* Definir estado final */}
-        <div>
-          <label className="block font-medium mb-1">Estado Final</label>
-          <input
-            type="text"
-            placeholder="Digite o estado final (ex: 1,2,3,4,5,6,7,8,0)"
-            className="w-full border rounded-xl px-3 py-2 focus:outline-none focus:ring focus:ring-blue-300"
-            value={estadoFinal}
-            onChange={(e) => setEstadoFinal(e.target.value)}
-          />
-        </div>
-
-        {/* Embaralhar peças */}
-        <div className="flex items-center gap-2">
-          <input
-            type="checkbox"
-            id="embaralhar"
-            checked={embaralhar}
-            onChange={(e) => setEmbaralhar(e.target.checked)}
-          />
-          <label htmlFor="embaralhar" className="cursor-pointer">
-            Embaralhar peças
-          </label>
-        </div>
-
+      <div className="flex flex-col gap-4">
         {/* Escolher heurística */}
         <div>
-          <label className="block font-medium mb-1">Função de Avaliação</label>
+          <label className="block font-medium mb-2 text-left">
+            Função de Avaliação
+          </label>
           <select
-            className="w-full border rounded-xl px-3 py-2 focus:outline-none focus:ring focus:ring-blue-300"
-            value={heuristica}
-            onChange={(e) => setHeuristica(e.target.value)}
+            className="w-full border border-gray-300 rounded-xl px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-300"
+            value={form.heuristica}
+            onChange={(e) => handleChange("heuristica", e.target.value)}
           >
-            <option value="foraDoLugar">Quantidade de peças fora do lugar</option>
-            <option value="manhattan">
-              Soma das distâncias Manhattan de cada peça
+            <option value={false}>Quantidade de peças fora do lugar</option>
+            <option value={true}>
+              distância Manhattan
             </option>
           </select>
         </div>
 
         {/* Escolher tipo de busca */}
         <div>
-          <label className="block font-medium mb-1">Tipo de Busca</label>
+          <label className="block font-medium mb-2 text-left">
+            Tipo de Busca
+          </label>
           <select
-            className="w-full border rounded-xl px-3 py-2 focus:outline-none focus:ring focus:ring-blue-300"
-            value={busca}
-            onChange={(e) => setBusca(e.target.value)}
+            className="w-full border border-gray-300 rounded-xl px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-300"
+            value={form.busca}
+            onChange={(e) => handleChange("busca", e.target.value)}
           >
-            <option value="aStar">A*</option>
-            <option value="greedy">Busca Gulosa</option>
-            <option value="uniformCost">Custo Uniforme</option>
+            <option value={true}>A*</option>
+            <option value={false}>Best First</option>
           </select>
         </div>
 
         {/* Escolher nível de busca */}
         <div>
-          <label className="block font-medium mb-1">Nível de Busca</label>
-          <div className="flex gap-4">
-            <label className="flex items-center gap-2">
+          <label className="block font-medium mb-2 text-left">
+            Nível de Busca
+          </label>
+          <div className="flex justify-center gap-6">
+            <label className="flex items-center gap-2 cursor-pointer">
               <input
                 type="radio"
-                value="1"
-                checked={nivel === "1"}
-                onChange={(e) => setNivel(e.target.value)}
+                value={true}
+                checked={form.nivel === true}
+                onChange={(e) => handleChange("nivel", e.target.value)}
+                className="w-4 h-4"
               />
-              1º nível
+              <span>1º nível</span>
             </label>
-            <label className="flex items-center gap-2">
+            <label className="flex items-center gap-2 cursor-pointer">
               <input
                 type="radio"
-                value="2"
-                checked={nivel === "2"}
-                onChange={(e) => setNivel(e.target.value)}
+                value={false}
+                checked={form.nivel === false}
+                onChange={(e) => handleChange("nivel", e.target.value)}
+                className="w-4 h-4"
               />
-              2º nível
+              <span>2º nível</span>
             </label>
           </div>
         </div>
 
-        <button
-          type="submit"
-          className="bg-blue-600 hover:bg-blue-700 text-white font-medium py-2 px-4 rounded-xl shadow-md transition"
-        >
-          Executar Busca
-        </button>
-      </form>
+        {/* Botões de ação */}
+        {confirmed && (
+          <div className="flex flex-col sm:flex-row gap-3 mt-4">
+            <button
+              onClick={handleEmbaralhar}
+              className="flex-1 bg-orange-500 hover:bg-orange-600 text-white font-medium py-3 px-4 rounded-xl shadow-md transition"
+            >
+              Embaralhar
+            </button>
+            <button
+              onClick={handleSolucao}
+              className="flex-1 bg-green-500 hover:bg-green-600 text-white font-medium py-3 px-4 rounded-xl shadow-md transition"
+            >
+              Solução
+            </button>
+            <button
+              onClick={limpaTudo}
+              className="flex-1 bg-red-600 hover:bg-red-700 text-white font-medium py-3 px-4 rounded-xl shadow-md transition"
+            >
+              Limpar
+            </button>
+          </div>
+        )}
+      </div>
     </div>
   );
 }
