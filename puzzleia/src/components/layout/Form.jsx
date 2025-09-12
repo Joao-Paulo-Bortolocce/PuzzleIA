@@ -31,10 +31,8 @@ export default function Form({ confirmed, enviarDados, form, setForm, limpaTudo 
             value={form.heuristica}
             onChange={(e) => handleChange("heuristica", e.target.value)}
           >
-            <option value={false}>Quantidade de peças fora do lugar</option>
-            <option value={true}>
-              distância Manhattan
-            </option>
+            <option value="false">Quantidade de peças fora do lugar</option>
+            <option value="true">Distância Manhattan</option>
           </select>
         </div>
 
@@ -48,8 +46,8 @@ export default function Form({ confirmed, enviarDados, form, setForm, limpaTudo 
             value={form.busca}
             onChange={(e) => handleChange("busca", e.target.value)}
           >
-            <option value={true}>A*</option>
-            <option value={false}>Best First</option>
+            <option value="true">A*</option>
+            <option value="false">Best First</option>
           </select>
         </div>
 
@@ -72,7 +70,7 @@ export default function Form({ confirmed, enviarDados, form, setForm, limpaTudo 
             <label className="flex items-center gap-2 cursor-pointer">
               <input
                 type="radio"
-                value={false}
+                value="false"
                 checked={form.nivel === false}
                 onChange={(e) => handleChange("nivel", e.target.value)}
                 className="w-4 h-4"
@@ -83,28 +81,30 @@ export default function Form({ confirmed, enviarDados, form, setForm, limpaTudo 
         </div>
 
         {/* Botões de ação */}
-        {confirmed && (
-          <div className="flex flex-col sm:flex-row gap-3 mt-4">
-            <button
-              onClick={handleEmbaralhar}
-              className="flex-1 bg-orange-500 hover:bg-orange-600 text-white font-medium py-3 px-4 rounded-xl shadow-md transition"
-            >
-              Embaralhar
-            </button>
-            <button
-              onClick={handleSolucao}
-              className="flex-1 bg-green-500 hover:bg-green-600 text-white font-medium py-3 px-4 rounded-xl shadow-md transition"
-            >
-              Solução
-            </button>
-            <button
-              onClick={limpaTudo}
-              className="flex-1 bg-red-600 hover:bg-red-700 text-white font-medium py-3 px-4 rounded-xl shadow-md transition"
-            >
-              Limpar
-            </button>
-          </div>
-        )}
+        <div className="flex flex-col sm:flex-row gap-3 mt-4">
+          {confirmed && (
+            <>
+              <button
+                onClick={handleEmbaralhar}
+                className="flex-1 bg-orange-500 hover:bg-orange-600 text-white font-medium py-3 px-4 rounded-xl shadow-md transition"
+              >
+                Embaralhar
+              </button>
+              <button
+                onClick={handleSolucao}
+                className="flex-1 bg-green-500 hover:bg-green-600 text-white font-medium py-3 px-4 rounded-xl shadow-md transition"
+              >
+                Solução
+              </button>
+            </>
+          )}
+          <button
+            onClick={limpaTudo}
+            className="flex-1 bg-red-600 hover:bg-red-700 text-white font-medium py-3 px-4 rounded-xl shadow-md transition"
+          >
+            Limpar
+          </button>
+        </div>
       </div>
     </div>
   );

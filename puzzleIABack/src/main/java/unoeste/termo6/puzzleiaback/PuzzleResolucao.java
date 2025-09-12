@@ -4,6 +4,10 @@ import org.springframework.http.ResponseEntity;
 import unoeste.termo6.puzzleiaback.EstruturaDados.Fila;
 import unoeste.termo6.puzzleiaback.EstruturaDados.Info;
 
+import java.io.BufferedWriter;
+import java.io.Console;
+import java.io.FileWriter;
+import java.io.IOException;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.Map;
@@ -29,16 +33,20 @@ public class PuzzleResolucao {
         passados.add(initialState);
         fila.enqueue(heuristica, custo, passados,modoBusca);
         Info info = new Info();
+
         while (!fila.isEmpty() && flag) {
             info = fila.dequeue();
             atual = info.getPassados().getLast();
+
+
             if (calcHeuristica(atual, finalState, false) == 0)
                 flag = false;
             else
-                possiveisCaminhos(info, fila, finalState, modoHeuristica, modoBusca);
+                possiveisCaminhos(info, fila, finalState, modoHeuristica, modoBusca, modoNivel);
 
         }
         Map<String, Object> resposta = new HashMap<>();
+        gravaNoArq(info.getPassados());
         resposta.put("caminho", info.getPassados());
         resposta.put("custo", info.getCusto());
         if (!flag)
@@ -46,20 +54,53 @@ public class PuzzleResolucao {
         return ResponseEntity.badRequest().body("Erro ao realizar a busca");
     }
 
-    private static void possiveisCaminhos(Info info, Fila fila, ArrayList<Integer> finalState, boolean modoHeuristica, boolean modoBusca) {
+    private static void gravaNoArq(ArrayList<ArrayList<Integer>> passados) {
+        String nomeArquivo = "saida.txt";
+
+        try (BufferedWriter writer = new BufferedWriter(new FileWriter(nomeArquivo))) {
+            for (ArrayList<Integer> lista : passados) {
+                // Converte a lista em uma string, separando por vírgulas
+                String linha = lista.toString()
+                        .replace("[", "")
+                        .replace("]", "");
+                writer.write(linha);
+                writer.newLine(); // quebra de linha para a próxima lista
+            }
+            System.out.println("Arquivo gravado com sucesso em: " + nomeArquivo);
+        } catch (IOException e) {
+            System.err.println("Erro ao gravar no arquivo: " + e.getMessage());
+        }
+    }
+
+    private static void possiveisCaminhos(Info info, Fila fila, ArrayList<Integer> finalState, boolean modoHeuristica, boolean modoBusca, boolean modoNivel) {
         int pos, x, y, aux;
         ArrayList<Integer> nova, atual = info.getPassados().getLast();
         pos = buscaPos(atual, 0);
         x = pos % 3;
         y = pos / 3;
+        Fila filhos;
+        int valorHeuristica=0;
         if (y - 1 >= 0) {
             nova = (ArrayList<Integer>) atual.clone();
             aux = nova.get(pos - 3);
             nova.set(pos - 3, 0);
             nova.set(pos, aux);
             if (!member(info.getPassados(), nova)) {
+                filhos= new Fila();
                 info.getPassados().add(nova);
-                fila.enqueue(calcHeuristica(nova, finalState, modoHeuristica), info.getCusto() + 1, (ArrayList<ArrayList<Integer>>) info.getPassados().clone(),modoBusca);
+                info.setCusto(info.getCusto()+1);
+                if(!modoNivel){
+                    possiveisCaminhos(info, filhos, finalState, modoHeuristica, modoBusca, true);
+                    if (filhos.isEmpty())
+                        valorHeuristica=999999999;
+                    else
+                        valorHeuristica=filhos.dequeue().getHeuristica();
+                }
+                else
+                    valorHeuristica=calcHeuristica(nova, finalState, modoHeuristica);
+
+                fila.enqueue(valorHeuristica, info.getCusto(), (ArrayList<ArrayList<Integer>>) info.getPassados().clone(),modoBusca);
+                info.setCusto(info.getCusto()-1);
                 info.getPassados().removeLast();
             }
         }
@@ -69,8 +110,21 @@ public class PuzzleResolucao {
             nova.set(pos + 1, 0);
             nova.set(pos, aux);
             if (!member(info.getPassados(), nova)) {
+                filhos= new Fila();
                 info.getPassados().add(nova);
-                fila.enqueue(calcHeuristica(nova, finalState, modoHeuristica), info.getCusto() + 1, (ArrayList<ArrayList<Integer>>) info.getPassados().clone(),modoBusca);
+                info.setCusto(info.getCusto()+1);
+                if(!modoNivel){
+                    possiveisCaminhos(info, filhos, finalState, modoHeuristica, modoBusca, true);
+                    if (filhos.isEmpty())
+                        valorHeuristica=999999999;
+                    else
+                        valorHeuristica=filhos.dequeue().getHeuristica();
+                }
+                else
+                    valorHeuristica=calcHeuristica(nova, finalState, modoHeuristica);
+
+                fila.enqueue(valorHeuristica, info.getCusto(), (ArrayList<ArrayList<Integer>>) info.getPassados().clone(),modoBusca);
+                info.setCusto(info.getCusto()-1);
                 info.getPassados().removeLast();
             }
         }
@@ -80,8 +134,21 @@ public class PuzzleResolucao {
             nova.set(pos + 3, 0);
             nova.set(pos, aux);
             if (!member(info.getPassados(), nova)) {
+                filhos= new Fila();
                 info.getPassados().add(nova);
-                fila.enqueue(calcHeuristica(nova, finalState, modoHeuristica), info.getCusto() + 1, (ArrayList<ArrayList<Integer>>) info.getPassados().clone(),modoBusca);
+                info.setCusto(info.getCusto()+1);
+                if(!modoNivel){
+                    possiveisCaminhos(info, filhos, finalState, modoHeuristica, modoBusca, true);
+                    if (filhos.isEmpty())
+                        valorHeuristica=999999999;
+                    else
+                        valorHeuristica=filhos.dequeue().getHeuristica();
+                }
+                else
+                    valorHeuristica=calcHeuristica(nova, finalState, modoHeuristica);
+
+                fila.enqueue(valorHeuristica, info.getCusto(), (ArrayList<ArrayList<Integer>>) info.getPassados().clone(),modoBusca);
+                info.setCusto(info.getCusto()-1);
                 info.getPassados().removeLast();
             }
         }
@@ -91,8 +158,21 @@ public class PuzzleResolucao {
             nova.set(pos - 1, 0);
             nova.set(pos, aux);
             if (!member(info.getPassados(), nova)) {
+                filhos= new Fila();
                 info.getPassados().add(nova);
-                fila.enqueue(calcHeuristica(nova, finalState, modoHeuristica), info.getCusto() + 1, (ArrayList<ArrayList<Integer>>) info.getPassados().clone(),modoBusca);
+                info.setCusto(info.getCusto()+1);
+                if(!modoNivel){
+                    possiveisCaminhos(info, filhos, finalState, modoHeuristica, modoBusca, true);
+                    if (filhos.isEmpty())
+                        valorHeuristica=999999999;
+                    else
+                        valorHeuristica=filhos.dequeue().getHeuristica();
+                }
+                else
+                    valorHeuristica=calcHeuristica(nova, finalState, modoHeuristica);
+
+                fila.enqueue(valorHeuristica, info.getCusto(), (ArrayList<ArrayList<Integer>>) info.getPassados().clone(),modoBusca);
+                info.setCusto(info.getCusto()-1);
                 info.getPassados().removeLast();
             }
         }
@@ -113,15 +193,6 @@ public class PuzzleResolucao {
                     soma += Math.abs(pos % 3 - i % 3) + Math.abs(pos / 3 - i / 3);
                 }
             }
-//            for(int i=0;i<3;i++){
-//                for (int j = 0; j < 3; j++) {
-//                    xDist=buscaPos(finalState,initialState[i][j]);
-//                    yDist= xDist/3;
-//                    xDist=xDist%3;
-//                    soma+=Math.abs(xDist-j)+Math.abs(yDist-i);
-//                }
-//            }
-
         } else { // Quantidade de numeros fora do lugar
             for (int i = 0; i < initialState.size(); i++) {
                 if (initialState.get(i) != finalState.get(i) && initialState.get(i) > 0)

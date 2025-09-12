@@ -44,7 +44,7 @@ public class Fila {
         }
     }
 
-    public void enqueueA(int heuristica, int custo, ArrayList<ArrayList<Integer>> passados) {
+    private void enqueueA(int heuristica, int custo, ArrayList<ArrayList<Integer>> passados) {
         No novo = new No(new Info(heuristica, custo, passados));
         if (inicio == null)
             inicio = novo;
