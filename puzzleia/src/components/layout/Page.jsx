@@ -38,6 +38,21 @@ export default function Page() {
         }
     }
 
+    async function embaralhar(){
+        try{
+
+            const response = await axios.post("http://localhost:8080/puzzle/embaralhar", {
+                initialState
+            });
+            
+            if (response.status === 200) {
+                setInitialState(response.data.initialState);
+            }
+        }catch (err) {
+            console.error("Erro ao enviar:", err);
+        }
+    }
+
     function limparTudo() {
         setFinalState(defaultState);
         setInitialState(defaultState);
@@ -63,6 +78,7 @@ export default function Page() {
                         form={form}
                         setForm={setForm}
                         limpaTudo={limparTudo}
+                        embaralhar={embaralhar}
                     />
 
                     <PuzzleSetup

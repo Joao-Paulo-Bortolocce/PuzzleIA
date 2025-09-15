@@ -15,4 +15,9 @@ public class PuzzleRestController {
     public ResponseEntity<Object> resolvePuzzle(@RequestBody Map fontes){
         return PuzzleResolucao.RealizaBusca(fontes);
     }
+
+    @PostMapping("/embaralhar")
+    public ResponseEntity<Object> embaralha(@RequestBody Map fonte){
+        return PuzzleResolucao.embaralha(fonte);
+    }
 }

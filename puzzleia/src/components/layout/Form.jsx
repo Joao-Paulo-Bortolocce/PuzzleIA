@@ -1,4 +1,4 @@
-export default function Form({ confirmed, enviarDados, form, setForm, limpaTudo }) {
+export default function Form({ confirmed, enviarDados, form, setForm, limpaTudo ,embaralhar}) {
   const handleChange = (id, valor) => {
     let finalValor = valor;
     if (valor === "true") finalValor = true;
@@ -7,10 +7,6 @@ export default function Form({ confirmed, enviarDados, form, setForm, limpaTudo 
     setForm((prev) => ({ ...prev, [id]: finalValor }));
   };
 
-  const handleEmbaralhar = () => {
-    console.log("Embaralhando peças...");
-    // pode embaralhar aqui
-  };
 
   const handleSolucao = () => {
     enviarDados();
@@ -85,7 +81,7 @@ export default function Form({ confirmed, enviarDados, form, setForm, limpaTudo 
           {confirmed && (
             <>
               <button
-                onClick={handleEmbaralhar}
+                onClick={embaralhar}
                 className="flex-1 bg-orange-500 hover:bg-orange-600 text-white font-medium py-3 px-4 rounded-xl shadow-md transition"
               >
                 Embaralhar
