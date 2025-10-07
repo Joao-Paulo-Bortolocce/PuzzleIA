@@ -14,6 +14,8 @@ import java.util.Map;
 import java.util.Random;
 
 public class PuzzleResolucao {
+    private static int qtdNosVizitados;
+
     public static ResponseEntity<Object> embaralha(Map fonte) {
         ArrayList<Integer> initialState = (ArrayList<Integer>) fonte.get("initialState");
         initialState = embaralhaDados(initialState);
@@ -99,12 +101,14 @@ public class PuzzleResolucao {
         ArrayList<Integer> finalState = (ArrayList<Integer>) fontes.get("finalState");
         boolean heuristica = (boolean) fontes.get("heuristica");// se for true é manhattan, senão qtd de peças fora do lugar
         boolean busca = (boolean) fontes.get("busca"); // se for A* é true, senão outro
-        boolean nivel = (boolean) fontes.get("nivel"); // se for true é nivel 1, senão é nivel 2
+        boolean nivel = (boolean) fontes.get("nivel");// se for true é nivel 1, senão é nivel 2
+        qtdNosVizitados=0;
         return realizaBusca(initialState, finalState, heuristica, busca, nivel);
     }
 
 
     private static ResponseEntity<Object> realizaBusca(ArrayList<Integer> initialState, ArrayList<Integer> finalState, boolean modoHeuristica, boolean modoBusca, boolean modoNivel) {
+        long inicio = System.currentTimeMillis();
         Fila fila = new Fila();
         int heuristica = calcHeuristica(initialState, finalState, modoHeuristica);
         int custo = 0;
@@ -118,17 +122,22 @@ public class PuzzleResolucao {
         while (!fila.isEmpty() && flag) {
             info = fila.dequeue();
             atual = info.getPassados().getLast();
-
+            qtdNosVizitados++;
 
             if (calcHeuristica(atual, finalState, false) == 0)
                 flag = false;
             else
                 possiveisCaminhos(info, fila, finalState, modoHeuristica, modoBusca, modoNivel);
 
-        }
+        }   
+
+        long fim = System.currentTimeMillis(); // fim da medição
+        long tempoExecucao = fim - inicio;
         Map<String, Object> resposta = new HashMap<>();
         resposta.put("caminho", info.getPassados());
         resposta.put("custo", info.getCusto());
+        resposta.put("tempo",tempoExecucao);
+        resposta.put("qtdNosVizitados",qtdNosVizitados);
         if (!flag)
             return ResponseEntity.ok(resposta);
         return ResponseEntity.badRequest().body("Erro ao realizar a busca");
